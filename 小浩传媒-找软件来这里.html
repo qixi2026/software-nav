@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小浩传媒 · 找软件，来这里</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg: #f5f7fa; --card: #ffffff; --text: #222; --sub: #888;
+  --primary: #2b7de9; --primary-light: #eaf3fe; --border: #e5e9f0;
+  --green: #22a05a; --green-bg: #e8f7ef; --red: #e74c3c;
+}
+body.dark {
+  --bg: #0f1419; --card: #1a2129; --text: #e8e8e8; --sub: #9aa4b0;
+  --primary: #5b9cf5; --primary-light: #1c2b3f; --border: #2a333d;
+  --green: #4ec985; --green-bg: #1d3328;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: "Microsoft YaHei","PingFang SC",sans-serif; background: var(--bg); color: var(--text); }
+button, input, select { font-family: inherit; }
+header { position: sticky; top: 0; z-index: 100; background: var(--card); border-bottom: 1px solid var(--border); box-shadow: 0 1px 6px rgba(0,0,0,.05); }
+.top-bar { max-width: 1200px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.logo-icon { width: 38px; height: 38px; border-radius: 9px; background: linear-gradient(135deg,#2b7de9,#1a5fbe); color: #fff; font-size: 20px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+.logo-name { font-size: 20px; font-weight: bold; }
+.logo-slogan { font-size: 12px; color: var(--sub); }
+.search-box { flex: 1; min-width: 220px; display: flex; }
+.search-engine { height: 40px; border: 1px solid var(--border); border-right: none; border-radius: 20px 0 0 20px; background: var(--bg); color: var(--text); padding: 0 6px 0 14px; cursor: pointer; font-size: 14px; }
+.search-input { flex: 1; height: 40px; border: 1px solid var(--border); border-left: none; outline: none; padding: 0 14px; font-size: 14px; background: var(--bg); color: var(--text); }
+.search-btn { height: 40px; padding: 0 20px; border: none; cursor: pointer; background: var(--primary); color: #fff; font-size: 14px; border-radius: 0 20px 20px 0; }
+.dark-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); cursor: pointer; font-size: 18px; }
+.nav-wrap { border-top: 1px solid var(--border); background: var(--card); }
+.cat-nav { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.cat-nav::-webkit-scrollbar { display: none; }
+.cat-btn { border: none; background: none; cursor: pointer; padding: 12px 14px; font-size: 14px; color: var(--sub); position: relative; flex-shrink: 0; }
+.cat-btn.active { color: var(--primary); font-weight: bold; }
+.cat-btn.active::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 6px; height: 3px; border-radius: 2px; background: var(--primary); }
+.cat-count { font-size: 11px; background: var(--primary-light); color: var(--primary); border-radius: 8px; padding: 1px 6px; margin-left: 3px; }
+.hero { max-width: 1200px; margin: 20px auto 6px; padding: 22px 24px; background: linear-gradient(135deg, #2b7de9, #1a5fbe); border-radius: 14px; color: #fff; }
+.hero h2 { font-size: 22px; margin-bottom: 6px; }
+.hero p { font-size: 13px; opacity: .9; }
+.hero .hero-tag { display: inline-block; background: rgba(255,255,255,.2); padding: 3px 10px; border-radius: 12px; font-size: 12px; margin-left: 8px; vertical-align: middle; }
+.quick-chips { max-width: 1200px; margin: 10px auto 0; padding: 0 20px; display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--border); background: var(--card); color: var(--sub); padding: 5px 14px; border-radius: 16px; font-size: 13px; cursor: pointer; }
+.chip:hover { color: var(--primary); border-color: var(--primary); }
+main { max-width: 1200px; margin: 16px auto 24px; padding: 0 20px; }
+.section-title { font-size: 16px; font-weight: bold; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.section-title::before { content: ""; width: 4px; height: 16px; background: var(--primary); border-radius: 2px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(330px,1fr)); gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; gap: 12px; align-items: flex-start; transition: all .15s; }
+.card:hover { box-shadow: 0 6px 16px rgba(0,0,0,.08); border-color: var(--primary); }
+.card-icon { width: 46px; height: 46px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; background: var(--primary-light); }
+.card-body { flex: 1; min-width: 0; }
+.card-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.card-name { font-size: 15px; font-weight: bold; }
+.card-cat { font-size: 11px; color: var(--sub); }
+.card-desc { font-size: 12px; color: var(--sub); margin: 5px 0 9px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tag { font-size: 11px; padding: 1px 7px; border-radius: 4px; background: var(--primary-light); color: var(--primary); }
+.tag.hot { background: #fdecea; color: var(--red); }
+.tag.official { background: var(--green-bg); color: var(--green); }
+.card-btns { display: flex; gap: 8px; }
+.btn { flex: 1; text-align: center; padding: 6px 0; border-radius: 7px; font-size: 13px; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn-download { background: var(--green); color: #fff; border: none; font-weight: bold; }
+.btn-download:hover { opacity: .88; }
+.btn-history { background: none; border: 1px solid var(--border); color: var(--sub); }
+.btn-history:hover { border-color: var(--primary); color: var(--primary); }
+.empty, .status { text-align: center; color: var(--sub); padding: 60px 0; }
+footer { text-align: center; padding: 26px 16px; color: var(--sub); font-size: 12px; line-height: 2; }
+footer a { color: var(--sub); }
+.driver-wrap { max-width: 900px; margin: 24px auto; padding: 0 20px; }
+.driver-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.driver-head h1 { font-size: 20px; }
+.driver-tip { background: var(--primary-light); color: var(--primary); border-radius: 10px; padding: 12px 16px; font-size: 13px; margin-bottom: 18px; line-height: 1.7; }
+.driver-group-title { font-size: 15px; font-weight: bold; margin: 18px 0 10px; }
+.driver-series { font-size: 13px; font-weight: bold; color: var(--primary); margin: 14px 0 8px; border-left: 3px solid var(--primary); padding-left: 8px; }
+.driver-row { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; flex-wrap: wrap; }
+.driver-ver { font-weight: bold; min-width: 70px; }
+.driver-date { color: var(--sub); font-size: 13px; flex: 1; }
+.driver-dl { background: var(--green); color: #fff; border: none; padding: 6px 18px; border-radius: 7px; font-size: 13px; cursor: pointer; text-decoration: none; font-weight: bold; }
+.driver-dl:hover { opacity: .88; }
+.archive-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.archive-btn { border: 1px solid var(--primary); color: var(--primary); padding: 8px 18px; border-radius: 8px; font-size: 13px; text-decoration: none; }
+.archive-btn:hover { background: var(--primary); color: #fff; }
+@media (max-width:600px){ .grid { grid-template-columns: 1fr; } .hero h2 { font-size: 18px; } }
+.admin-wrap { max-width: 1200px; margin: 24px auto; padding: 0 20px; }
+.admin-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+.admin-head h1 { font-size: 20px; }
+.admin-bar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.btn-primary { background: var(--primary); color: #fff; border: none; padding: 9px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+.btn-line { background: none; border: 1px solid var(--border); color: var(--text); padding: 9px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+.btn-danger { background: #fdecea; color: var(--red); border: 1px solid #f5c6c1; padding: 9px 18px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+.admin-input { border-radius: 8px; border: 1px solid var(--border); height: 38px; padding: 0 12px; background: var(--bg); color: var(--text); outline: none; }
+.admin-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; }
+.admin-table th, .admin-table td { border-bottom: 1px solid var(--border); padding: 10px 12px; font-size: 13px; text-align: left; }
+.admin-table th { background: var(--primary-light); }
+.op-btn { border: none; background: none; cursor: pointer; color: var(--primary); font-size: 13px; padding: 3px 6px; }
+.op-btn.del { color: var(--red); }
+.login-box { max-width: 380px; margin: 80px auto; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 30px; }
+.login-box h2 { margin-bottom: 20px; font-size: 18px; }
+.login-box input { width: 100%; height: 42px; border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; margin-bottom: 14px; background: var(--bg); color: var(--text); outline: none; }
+.modal-mask { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200; display: flex; align-items: center; justify-content: center; }
+.modal { background: var(--card); border-radius: 14px; padding: 24px; width: 92%; max-width: 560px; max-height: 88vh; overflow-y: auto; }
+.modal h3 { margin-bottom: 18px; }
+.form-row { margin-bottom: 14px; }
+.form-row label { display: block; font-size: 13px; color: var(--sub); margin-bottom: 6px; }
+.form-row input, .form-row select { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); outline: none; font-size: 14px; }
+.tag-checks { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+.modal-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+.msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; display: none; }
+.msg.ok { display: block; background: var(--green-bg); color: var(--green); }
+.msg.err { display: block; background: #fdecea; color: var(--red); }
+</style>
+</head>
+<body>
+
+<!-- ================= 前台 ================= -->
+<header id="siteHeader">
+  <div class="top-bar">
+    <div class="logo" onclick="location.hash=''">
+      <div class="logo-icon">浩</div>
+      <div><div class="logo-name">小浩传媒</div><div class="logo-slogan">找软件，来这里</div></div>
+    </div>
+    <div class="search-box">
+      <select class="search-engine" id="engine">
+        <option value="google">谷歌</option>
+        <option value="baidu">百度</option>
+      </select>
+      <input class="search-input" id="searchInput" placeholder="搜索软件名称 / 描述，如：浏览器" oninput="render()">
+      <button class="search-btn" onclick="siteSearch()">搜索</button>
+    </div>
+    <button class="dark-btn" onclick="toggleDark()" title="深色模式">🌙</button>
+  </div>
+  <div class="nav-wrap"><nav class="cat-nav" id="catNav"></nav></div>
+</header>
+
+<div class="hero" id="siteHero">
+  <h2>精选 <span id="heroCount">0</span> 个常用软件，直达官方下载页<span class="hero-tag">安全 · 无捆绑</span></h2>
+  <p>装机必备软件一键直达官网 · 浏览器 / 驱动 / 系统工具 / 游戏平台 / 办公 / 直播</p>
+</div>
+<div class="quick-chips" id="siteChips">
+  <button class="chip" onclick="switchCat('游戏平台')">🎮 游戏平台</button>
+  <button class="chip" onclick="switchCat('驱动下载')">🖥️ 驱动下载</button>
+  <button class="chip" onclick="switchCat('系统工具')">🔧 系统工具</button>
+  <button class="chip" onclick="switchCat('重装系统')">💿 装机工具</button>
+  <button class="chip" onclick="switchCat('办公软件')">📝 办公软件</button>
+  <button class="chip" onclick="switchCat('AI工具')">🤖 AI工具</button>
+  <button class="chip" onclick="switchCat('直播工具')">🎬 直播工具</button>
+  <button class="chip" onclick="switchCat('游戏加速器')">🏎️ 游戏加速器</button>
+  <button class="chip" onclick="switchCat('剪辑素材')">🎞️ 剪辑素材</button>
+  <button class="chip" onclick="switchCat('设计软件')">🎨 设计软件</button>
+  <button class="chip" onclick="switchCat('远程控制')">🖥️ 远程控制</button>
+  <button class="chip" onclick="location.hash='drivers'">📥 驱动历史直链</button>
+</div>
+
+<main id="siteMain">
+  <div class="section-title" id="sectionTitle"></div>
+  <div class="grid" id="grid"><div class="status" style="grid-column:1/-1">正在加载云端数据...</div></div>
+  <div class="empty" id="empty" style="display:none">没有找到相关软件，换个关键词试试～</div>
+</main>
+
+<!-- ================= 驱动历史页 ================= -->
+<div id="driverView" style="display:none">
+  <div class="driver-wrap">
+    <div class="driver-head">
+      <h1>📥 显卡驱动历史版本 · 官方直链</h1>
+      <button class="btn-line" onclick="location.hash=''">← 返回首页</button>
+    </div>
+    <div class="driver-tip">
+      ✅ 以下均为 NVIDIA / AMD 官方下载链接（N 卡为官网确认页自动跳转，AMD 为直链）。<br>
+      ⚠️ 若某旧版本提示失效，说明官方已下架该版本，请用下方「官方全量历史库」查询任意版本。
+    </div>
+    <div class="driver-group-title">🟢 NVIDIA（N 卡）Game Ready</div>
+    <div id="nvList"></div>
+    <div class="driver-group-title">🔴 AMD（A 卡）Adrenalin</div>
+    <div id="amdList"></div>
+    <div class="driver-group-title">🔵 Intel 核显</div>
+    <div class="driver-row">
+      <span class="driver-ver">全部</span>
+      <span class="driver-date">Intel 官方下载中心，自动识别型号</span>
+      <a class="driver-dl" href="https://www.intel.cn/content/www/cn/zh/download-center/home.html" target="_blank" rel="noopener">去下载</a>
+    </div>
+    <div class="archive-links">
+      <a class="archive-btn" href="https://www.nvidia.cn/drivers/lookup/" target="_blank" rel="noopener">📚 N卡全量历史版本库（官方）</a>
+      <a class="archive-btn" href="https://www.amd.com/zh-cn/support/downloads/previous-drivers.html" target="_blank" rel="noopener">📚 A卡历史版本库（官方）</a>
+    </div>
+  </div>
+</div>
+
+<footer id="siteFooter">
+  <div>小浩传媒 · 软件导航 | 所有软件均直达官方网站下载，安全无捆绑</div>
+  <div style="font-size:11px; color:#999;">
+    本站仅收录软件官方下载链接，非软件提供方，不提供任何本地下载；请用户自行前往官方页面选择版本下载。<br>
+    软件安装及使用过程中产生的一切问题，均由软件官方承担，本站不承担相关责任。
+  </div>
+  <div style="font-size:11px; color:#999;">
+    © 2025 小浩传媒 · 找软件，来这里 &nbsp;|&nbsp; <a href="#admin">管理入口</a>
+  </div>
+</footer>
+
+<!-- ================= 后台 ================= -->
+<div id="adminView" style="display:none">
+  <div class="admin-wrap">
+    <div class="login-box" id="loginBox">
+      <h2>🔐 管理员登录</h2>
+      <input type="email" id="loginEmail" placeholder="管理员邮箱">
+      <input type="password" id="loginPwd" placeholder="管理员密码" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="btn-primary" style="width:100%" onclick="doLogin()">登 录</button>
+      <p class="msg err" id="loginErr">登录失败：请检查邮箱密码或网络</p>
+    </div>
+    <div id="adminPanel" style="display:none">
+      <div class="admin-head">
+        <h1>🛠️ 后台管理（云端）</h1>
+        <button class="btn-line" onclick="location.hash=''">← 返回前台</button>
+        <button class="btn-line" onclick="doLogout()">退出登录</button>
+      </div>
+      <div class="admin-bar">
+        <button class="btn-primary" onclick="openModal()">➕ 添加软件</button>
+        <button class="btn-line" onclick="exportData()">⬇️ 导出备份</button>
+      </div>
+      <div class="admin-bar">
+        <input class="admin-input" id="adminFilter" placeholder="后台搜索软件..." style="max-width:260px" oninput="renderAdminTable()">
+      </div>
+      <table class="admin-table">
+        <thead><tr><th style="width:48px">图标</th><th>名称</th><th>分类</th><th>标签</th><th style="width:110px">操作</th></tr></thead>
+        <tbody id="adminTbody"></tbody>
+      </table>
+      <h3 style="margin:28px 0 14px">📂 分类管理</h3>
+      <div class="admin-bar">
+        <input class="admin-input" id="newCat" placeholder="新分类名称" style="max-width:240px">
+        <button class="btn-primary" onclick="addCategory()">添加分类</button>
+      </div>
+      <div id="catManage" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <h3 style="margin:28px 0 14px">🔑 修改密码</h3>
+      <div class="admin-bar">
+        <input class="admin-input" id="newPwd" type="password" placeholder="新密码(6位以上)" style="max-width:240px">
+        <button class="btn-primary" onclick="changePwd()">修改</button>
+      </div>
+      <p id="adminMsg" class="msg"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 编辑弹窗 ================= -->
+<div class="modal-mask" id="modalMask" style="display:none">
+  <div class="modal">
+    <h3 id="modalTitle">添加软件</h3>
+    <input type="hidden" id="editId">
+    <div class="form-row"><label>软件名称 *</label><input id="f_name" placeholder="如：Steam"></div>
+    <div class="form-row"><label>图标（emoji 或单个字）</label><input id="f_icon" placeholder="如：🎮"></div>
+    <div class="form-row"><label>分类 *</label><select id="f_cat"></select></div>
+    <div class="form-row"><label>一句话描述</label><input id="f_desc" placeholder="如：全球最大的PC游戏平台"></div>
+    <div class="form-row"><label>官方下载地址 *</label><input id="f_url" placeholder="https://..."></div>
+    <div class="form-row"><label>标签</label>
+      <div class="tag-checks">
+        <label><input type="checkbox" value="官方" id="t_official"> 官方</label>
+        <label><input type="checkbox" value="推荐" id="t_recommend"> 推荐</label>
+        <label><input type="checkbox" value="安全" id="t_safe"> 安全</label>
+        <label><input type="checkbox" value="热门" id="t_hot"> 热门</label>
+      </div>
+    </div>
+    <div class="form-row"><label><input type="checkbox" id="f_history"> 显示「历史版本」按钮</label></div>
+    <div class="modal-btns">
+      <button class="btn-line" onclick="closeModal()">取消</button>
+      <button class="btn-primary" onclick="saveSoftware()">保 存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://ysjjtwbvmsdwqqvtfgil.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_poVgEGsePmLf7CU8ogjoxw_o_sNw7M_";
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const SPECIAL_CATS = ["推荐", "全部", "官方下载", "安全"];
+const CACHE_KEY = "site_cache_v1";
+let softwares = [];
+let categories = [];
+let currentCat = "全部";
+
+// ============ 驱动历史直链（N卡已改为官网确认页格式，防403） ============
+const DRIVERS = [
+  // ===== RTX 50 系列 =====
+  { type:"N", series:"RTX 50 系列", ver:"580.97", date:"2025-08", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/580.97/580.97-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 50 系列", ver:"576.88", date:"2025-06", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/576.88/576.88-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 50 系列", ver:"576.80", date:"2025-05", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/576.80/576.80-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 50 系列", ver:"576.40", date:"2025-04", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/576.40/576.40-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 50 系列", ver:"576.02", date:"2025-03", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/576.02/576.02-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 50 系列", ver:"572.83", date:"2025-04-30", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/572.83/572.83-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 50 系列", ver:"572.60", date:"2025-03", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/572.60/572.60-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 50 系列", ver:"572.16", date:"2025-02", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/572.16/572.16-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 50 系列", ver:"572.10", date:"2025-01-30", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/572.10/572.10-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  // ===== RTX 40 系列 =====
+  { type:"N", series:"RTX 40 系列", ver:"566.45", date:"2025-01-09", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/566.45/566.45-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"566.36", date:"2024-12-05", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/566.36/566.36-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"566.14", date:"2024-11-12", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/566.14/566.14-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"566.03", date:"2024-10-22", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/566.03/566.03-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"565.90", date:"2024-10-01", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/565.90/565.90-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"561.09", date:"2024-09-11", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/561.09/561.09-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"560.94", date:"2024-08-20", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/560.94/560.94-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"560.70", date:"2024-07-16", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/560.70/560.70-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"556.12", date:"2024-06-27", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/556.12/556.12-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"555.99", date:"2024-06-04", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/555.99/555.99-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"552.44", date:"2024-05-09", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/552.44/552.44-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"552.22", date:"2024-04-16", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/552.22/552.22-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"551.86", date:"2024-03-19", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/551.86/551.86-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"551.61", date:"2024-02-22", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/551.61/551.61-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"551.23", date:"2024-01-24", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/551.23/551.23-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"546.65", date:"2024-01-17", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/546.65/546.65-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"546.33", date:"2023-12-12", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/546.33/546.33-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"546.17", date:"2023-11-14", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/546.17/546.17-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"545.92", date:"2023-10-26", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/545.92/545.92-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"537.58", date:"2023-10-10", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/537.58/537.58-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"537.42", date:"2023-09-21", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/537.42/537.42-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"536.99", date:"2023-08-08", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/536.99/536.99-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"536.40", date:"2023-06-29", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/536.40/536.40-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"535.98", date:"2023-05-30", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/535.98/535.98-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"531.79", date:"2023-05-02", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/531.79/531.79-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"531.41", date:"2023-03-23", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/531.41/531.41-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"531.18", date:"2023-02-28", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/531.18/531.18-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"528.49", date:"2023-02-08", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/528.49/528.49-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"528.02", date:"2023-01-05", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/528.02/528.02-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"527.56", date:"2022-12-08", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/527.56/527.56-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"526.98", date:"2022-11-16", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/526.98/526.98-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 40 系列", ver:"522.25", date:"2022-10-12 · 首发", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/522.25/522.25-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  // ===== RTX 30 系列 =====
+  { type:"N", series:"RTX 30 系列", ver:"517.48", date:"2022-09-27", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/517.48/517.48-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"516.94", date:"2022-08-09", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/516.94/516.94-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"512.95", date:"2022-05-24", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/512.95/512.95-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"512.15", date:"2022-03-22", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/512.15/512.15-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"511.79", date:"2022-02-14", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/511.79/511.79-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"511.23", date:"2022-01-14", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/511.23/511.23-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"497.29", date:"2021-12-20", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/497.29/497.29-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"497.09", date:"2021-12-01", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/497.09/497.09-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"496.76", date:"2021-11-16", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/496.76/496.76-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"496.49", date:"2021-10-26", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/496.49/496.49-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"472.12", date:"2021-09-20", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/472.12/472.12-desktop-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"471.96", date:"2021-08-31", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/471.96/471.96-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"471.68", date:"2021-08-10", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/471.68/471.68-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"471.41", date:"2021-07-19", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/471.41/471.41-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"471.11", date:"2021-06-22", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/471.11/471.11-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"466.77", date:"2021-06-10", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/466.77/466.77-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"466.47", date:"2021-05-18", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/466.47/466.47-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"466.27", date:"2021-04-29", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/466.27/466.27-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"465.89", date:"2021-03-30", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/465.89/465.89-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"461.92", date:"2021-03-16", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/461.92/461.92-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"461.72", date:"2021-02-25", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/461.72/461.72-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"461.40", date:"2021-01-26", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/461.40/461.40-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"460.89", date:"2020-12-15", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/460.89/460.89-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"457.51", date:"2020-12-02", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/457.51/457.51-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"457.30", date:"2020-11-17", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/457.30/457.30-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"457.09", date:"2020-10-29", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/457.09/457.09-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"456.71", date:"2020-10-07", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/456.71/456.71-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"456.55", date:"2020-09-28", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/456.55/456.55-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 30 系列", ver:"456.38", date:"2020-09-17 · 首发", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/456.38/456.38-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  // ===== RTX 20 / GTX 16 系列 =====
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"452.06", date:"2020-08-17", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/452.06/452.06-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"451.67", date:"2020-07-09", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/451.67/451.67-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"446.14", date:"2020-05-27", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/446.14/446.14-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"445.87", date:"2020-04-15", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/445.87/445.87-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"445.75", date:"2020-03-23", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/445.75/445.75-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"442.59", date:"2020-03-10", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/442.59/442.59-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"442.19", date:"2020-02-03", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/442.19/442.19-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"441.87", date:"2020-01-06", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/441.87/441.87-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"441.66", date:"2019-12-10", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/441.66/441.66-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"441.41", date:"2019-11-26", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/441.41/441.41-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"441.12", date:"2019-11-04", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/441.12/441.12-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"440.97", date:"2019-10-22", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/440.97/440.97-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"436.48", date:"2019-10-01", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/436.48/436.48-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"436.02", date:"2019-08-20", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/436.02/436.02-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"431.60", date:"2019-07-23", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/431.60/431.60-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"430.86", date:"2019-05-27", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/430.86/430.86-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"419.67", date:"2019-03-25", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/419.67/419.67-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"419.35", date:"2019-03-05", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/419.35/419.35-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"417.71", date:"2019-01-15", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/417.71/417.71-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"417.35", date:"2018-12-12", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/417.35/417.35-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"416.94", date:"2018-11-13", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/416.94/416.94-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"411.70", date:"2018-09-27", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/411.70/411.70-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"RTX 20 / GTX 16 系列", ver:"411.63", date:"2018-09-19 · 首发", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/411.63/411.63-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  // ===== GTX 10 系列（经典） =====
+  { type:"N", series:"GTX 10 系列（经典）", ver:"399.24", date:"2018-09-10", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/399.24/399.24-desktop-win10-64bit-international-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"GTX 10 系列（经典）", ver:"399.07", date:"2018-08-27", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/399.07/399.07-desktop-win10-64bit-international-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"GTX 10 系列（经典）", ver:"398.36", date:"2018-06-26", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/398.36/398.36-desktop-win10-64bit-international-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"GTX 10 系列（经典）", ver:"397.93", date:"2018-05-24", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/397.93/397.93-desktop-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"GTX 10 系列（经典）", ver:"391.35", date:"2018-03-27", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/391.35/391.35-desktop-win10-64bit-international-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"GTX 10 系列（经典）", ver:"390.77", date:"2018-01-29", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/390.77/390.77-desktop-win10-64bit-international-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"GTX 10 系列（经典）", ver:"388.71", date:"2017-12-20", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/388.71/388.71-desktop-win10-64bit-international-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"GTX 10 系列（经典）", ver:"382.53", date:"2017-06-08", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/382.53/382.53-desktop-win10-64bit-international-whql.exe&lang=cn&type=GeForce" },
+  // ===== 笔记本版 =====
+  { type:"N", series:"笔记本版（Notebook）", ver:"580.97", date:"2025-08", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/580.97/580.97-notebook-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"笔记本版（Notebook）", ver:"572.83", date:"2025-04-30", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/572.83/572.83-notebook-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"笔记本版（Notebook）", ver:"566.36", date:"2024-12-05", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/566.36/566.36-notebook-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"笔记本版（Notebook）", ver:"546.33", date:"2023-12-12", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/546.33/546.33-notebook-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"笔记本版（Notebook）", ver:"537.58", date:"2023-10-10", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/537.58/537.58-notebook-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"笔记本版（Notebook）", ver:"526.98", date:"2022-11-16", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/526.98/526.98-notebook-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"笔记本版（Notebook）", ver:"512.95", date:"2022-05-24", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/512.95/512.95-notebook-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"笔记本版（Notebook）", ver:"496.76", date:"2021-11-16", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/496.76/496.76-notebook-win10-win11-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"笔记本版（Notebook）", ver:"471.96", date:"2021-08-31", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/471.96/471.96-notebook-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"笔记本版（Notebook）", ver:"452.06", date:"2020-08-17", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/452.06/452.06-notebook-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"笔记本版（Notebook）", ver:"441.66", date:"2019-12-10", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/441.66/441.66-notebook-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"笔记本版（Notebook）", ver:"436.02", date:"2019-08-20", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/436.02/436.02-notebook-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  { type:"N", series:"笔记本版（Notebook）", ver:"419.35", date:"2019-03-05", url:"https://www.nvidia.cn/content/DriverDownloads/confirmation.php?url=/Windows/419.35/419.35-notebook-win10-64bit-international-dch-whql.exe&lang=cn&type=GeForce" },
+  // ===== AMD（直链无防盗链，保持原样） =====
+  { type:"A", series:"RX 9000 / 最新系列", ver:"25.8.1", date:"2025-08", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-25.8.1-win10-win11-aug-rdna.exe" },
+  { type:"A", series:"RX 9000 / 最新系列", ver:"25.6.1", date:"2025-06", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-25.6.1-win10-win11-jun-rdna.exe" },
+  { type:"A", series:"RX 9000 / 最新系列", ver:"25.3.1", date:"2025-03", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-25.3.1-win10-win11-mar-rdna.exe" },
+  { type:"A", series:"RX 9000 / 最新系列", ver:"25.2.1", date:"2025-02", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-25.2.1-win10-win11-feb-rdna.exe" },
+  { type:"A", series:"RX 9000 / 最新系列", ver:"25.1.1", date:"2025-01", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-25.1.1-win10-win11-jan-rdna.exe" },
+  { type:"A", series:"RX 7000 / 2024 系列", ver:"24.12.1", date:"2024-12", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-24.12.1-win10-win11-dec-rdna.exe" },
+  { type:"A", series:"RX 7000 / 2024 系列", ver:"24.10.1", date:"2024-10", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-24.10.1-win10-win11-oct-rdna.exe" },
+  { type:"A", series:"RX 7000 / 2024 系列", ver:"24.9.1", date:"2024-09", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-24.9.1-win10-win11-sep-rdna.exe" },
+  { type:"A", series:"RX 7000 / 2024 系列", ver:"24.8.1", date:"2024-08", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-24.8.1-win10-win11-aug-rdna.exe" },
+  { type:"A", series:"RX 7000 / 2024 系列", ver:"24.7.1", date:"2024-07", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-24.7.1-win10-win11-jul-rdna.exe" },
+  { type:"A", series:"RX 7000 / 2024 系列", ver:"24.6.1", date:"2024-06", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-24.6.1-win10-win11-jun-rdna.exe" },
+  { type:"A", series:"RX 7000 / 2024 系列", ver:"24.5.1", date:"2024-05", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-24.5.1-win10-win11-may-rdna.exe" },
+  { type:"A", series:"RX 7000 / 2024 系列", ver:"24.4.1", date:"2024-04", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-24.4.1-win10-win11-apr-rdna.exe" },
+  { type:"A", series:"RX 7000 / 2024 系列", ver:"24.3.1", date:"2024-03", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-24.3.1-win10-win11-mar-rdna.exe" },
+  { type:"A", series:"RX 7000 / 2024 系列", ver:"24.2.1", date:"2024-02", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-24.2.1-win10-win11-feb-rdna.exe" },
+  { type:"A", series:"RX 7000 / 2024 系列", ver:"24.1.1", date:"2024-01", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-24.1.1-win10-win11-jan-rdna.exe" },
+  { type:"A", series:"RX 7000 / 2024 系列", ver:"23.12.1", date:"2023-12", url:"https://drivers.amd.com/drivers/whql-amd-software-adrenalin-edition-23.12.1-win10-win11-dec-rdna.exe" },
+];
+
+function driverRow(d) {
+  return `<div class="driver-row">
+    <span class="driver-ver">${d.ver}</span>
+    <span class="driver-date">${d.date}</span>
+    <a class="driver-dl" href="${d.url}" target="_blank" rel="noopener">直链下载</a>
+  </div>`;
+}
+function renderDrivers() {
+  function groupList(type) {
+    const list = DRIVERS.filter(d => d.type === type);
+    let html = "";
+    let cur = "";
+    list.forEach(d => {
+      if (d.series !== cur) {
+        cur = d.series;
+        html += `<div class="driver-series">${cur}</div>`;
+      }
+      html += driverRow(d);
+    });
+    return html;
+  }
+  document.getElementById("nvList").innerHTML = groupList("N");
+  document.getElementById("amdList").innerHTML = groupList("A");
+}
+
+// ============ 数据加载 ============
+async function loadData() {
+  try {
+    const [r1, r2] = await Promise.all([
+      db.from("categories").select("*").order("sort_order").order("id"),
+      db.from("softwares").select("*").order("id")
+    ]);
+    if (r1.error) throw r1.error;
+    if (r2.error) throw r2.error;
+    categories = r1.data.map(c => c.name);
+    softwares = r2.data.map(r => ({
+      id: r.id, name: r.name, icon: r.icon, cat: r.cat,
+      desc: r.descr, url: r.url, tags: r.tags || [], history: r.has_history
+    }));
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ categories, softwares }));
+  } catch (e) {
+    console.warn("云端加载失败，使用本地缓存", e);
+    const c = localStorage.getItem(CACHE_KEY);
+    if (c) { const d = JSON.parse(c); categories = d.categories; softwares = d.softwares; }
+  }
+  renderAll();
+}
+
+function renderAll() {
+  document.getElementById("heroCount").textContent = softwares.length;
+  renderCats(); render();
+}
+
+function getList() {
+  const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+  let list = [...softwares];
+  if (currentCat === "推荐") list = list.filter(s => s.tags.includes("推荐") || s.tags.includes("热门"));
+  else if (currentCat === "官方下载") list = list.filter(s => s.tags.includes("官方"));
+  else if (currentCat === "安全") list = list.filter(s => s.tags.includes("安全"));
+  else if (currentCat !== "全部") list = list.filter(s => s.cat === currentCat);
+  if (kw) list = list.filter(s => (s.name + s.desc + s.cat).toLowerCase().includes(kw));
+  return list;
+}
+
+function render() {
+  const list = getList();
+  document.getElementById("sectionTitle").textContent = currentCat + "（" + list.length + " 个）";
+  document.getElementById("empty").style.display = list.length ? "none" : "block";
+  document.getElementById("grid").innerHTML = list.map(s => {
+    const historyBtn = s.history
+      ? (s.cat === "驱动下载"
+        ? `<a class="btn btn-history" href="#drivers">历史版本</a>`
+        : `<a class="btn btn-history" href="${s.url}" target="_blank" rel="noopener">历史版本</a>`)
+      : "";
+    return `
+    <div class="card">
+      <div class="card-icon">${s.icon || "📦"}</div>
+      <div class="card-body">
+        <div class="card-top">
+          <span class="card-name">${s.name}</span>
+          <span class="card-cat">${s.cat}</span>
+          ${(s.tags || []).map(t => {
+            const cls = (t === "推荐" || t === "热门") ? "hot" : (t === "官方" ? "official" : "");
+            return `<span class="tag ${cls}">${t}</span>`;
+          }).join("")}
+        </div>
+        <div class="card-desc">${s.desc || ""} · 直达官方下载页</div>
+        <div class="card-btns">
+          <a class="btn btn-download" href="${s.url}" target="_blank" rel="noopener">官方下载</a>
+          ${historyBtn}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderCats() {
+  const nav = document.getElementById("catNav");
+  const allCats = [...SPECIAL_CATS, ...categories];
+  nav.innerHTML = allCats.map(c => {
+    let count;
+    if (c === "推荐") count = softwares.filter(s => s.tags.includes("推荐") || s.tags.includes("热门")).length;
+    else if (c === "官方下载") count = softwares.filter(s => s.tags.includes("官方")).length;
+    else if (c === "安全") count = softwares.filter(s => s.tags.includes("安全")).length;
+    else if (c === "全部") count = softwares.length;
+    else count = softwares.filter(s => s.cat === c).length;
+    return `<button class="cat-btn ${c === currentCat ? "active" : ""}" onclick="switchCat('${c}')">${c}<span class="cat-count">${count}</span></button>`;
+  }).join("");
+}
+function switchCat(c) { currentCat = c; renderCats(); render(); }
+
+function siteSearch() {
+  const kw = document.getElementById("searchInput").value.trim();
+  if (!kw) return;
+  const url = document.getElementById("engine").value === "baidu"
+    ? "https://www.baidu.com/s?wd=" + encodeURIComponent(kw)
+    : "https://www.google.com/search?q=" + encodeURIComponent(kw);
+  window.open(url, "_blank");
+}
+document.getElementById("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") siteSearch(); });
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("dark", document.body.classList.contains("dark") ? "1" : "0");
+}
+if (localStorage.getItem("dark") === "1") document.body.classList.add("dark");
+
+// ============ 视图切换（含驱动页） ============
+function showView() {
+  const h = location.hash;
+  const isAdmin = h === "#admin";
+  const isDrivers = h === "#drivers";
+  const show = (id, on) => { document.getElementById(id).style.display = on ? "" : "none"; };
+  show("siteHeader", !isAdmin);
+  show("siteHero", !isAdmin && !isDrivers);
+  show("siteChips", !isAdmin && !isDrivers);
+  show("siteMain", !isAdmin && !isDrivers);
+  show("driverView", isDrivers);
+  show("siteFooter", !isAdmin);
+  show("adminView", isAdmin);
+  if (isDrivers) renderDrivers();
+  if (isAdmin) updateAdminUI();
+}
+window.addEventListener("hashchange", showView);
+
+// ============ 后台登录 ============
+async function updateAdminUI() {
+  const { data } = await db.auth.getSession();
+  const ok = !!data.session;
+  document.getElementById("loginBox").style.display = ok ? "none" : "";
+  document.getElementById("adminPanel").style.display = ok ? "" : "none";
+  if (ok) { renderAdminTable(); renderCatManage(); }
+}
+db.auth.onAuthStateChange(() => updateAdminUI());
+
+async function doLogin() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const pwd = document.getElementById("loginPwd").value;
+  const { error } = await db.auth.signInWithPassword({ email, password: pwd });
+  if (error) document.getElementById("loginErr").classList.add("err");
+  else { document.getElementById("loginErr").classList.remove("err"); updateAdminUI(); }
+}
+async function doLogout() {
+  await db.auth.signOut();
+  updateAdminUI();
+}
+async function changePwd() {
+  const v = document.getElementById("newPwd").value;
+  if (v.length < 6) { showAdminMsg("密码至少 6 位", false); return; }
+  const { error } = await db.auth.updateUser({ password: v });
+  if (error) showAdminMsg("修改失败：" + error.message, false);
+  else { document.getElementById("newPwd").value = ""; showAdminMsg("✅ 密码已修改", true); }
+}
+
+function renderAdminTable() {
+  const kw = document.getElementById("adminFilter").value.trim().toLowerCase();
+  let list = [...softwares];
+  if (kw) list = list.filter(s => (s.name + s.desc + s.cat).toLowerCase().includes(kw));
+  document.getElementById("adminTbody").innerHTML = list.map(s => `
+    <tr>
+      <td>${s.icon || "📦"}</td>
+      <td><b>${s.name}</b></td>
+      <td>${s.cat}</td>
+      <td>${(s.tags || []).map(t => `<span class="tag ${(t === "推荐"||t === "热门") ? "hot" : (t === "官方" ? "official" : "")}">${t}</span>`).join(" ")}</td>
+      <td>
+        <button class="op-btn" onclick="openModal('${s.id}')">编辑</button>
+        <button class="op-btn del" onclick="deleteSoftware('${s.id}')">删除</button>
+      </td>
+    </tr>`).join("") || `<tr><td colspan="5" style="text-align:center;color:var(--sub);padding:30px">暂无软件</td></tr>`;
+}
+
+function openModal(id) {
+  const isEdit = !!id;
+  document.getElementById("modalTitle").textContent = isEdit ? "编辑软件" : "添加软件";
+  document.getElementById("editId").value = id || "";
+  document.getElementById("f_cat").innerHTML = categories.map(c => `<option>${c}</option>`).join("");
+  if (isEdit) {
+    const s = softwares.find(x => String(x.id) === String(id));
+    document.getElementById("f_name").value = s.name;
+    document.getElementById("f_icon").value = s.icon || "";
+    document.getElementById("f_cat").value = s.cat;
+    document.getElementById("f_desc").value = s.desc || "";
+    document.getElementById("f_url").value = s.url || "";
+    document.getElementById("t_official").checked = s.tags.includes("官方");
+    document.getElementById("t_recommend").checked = s.tags.includes("推荐");
+    document.getElementById("t_safe").checked = s.tags.includes("安全");
+    document.getElementById("t_hot").checked = s.tags.includes("热门");
+    document.getElementById("f_history").checked = s.history;
+  } else {
+    ["f_name","f_icon","f_desc","f_url"].forEach(x => document.getElementById(x).value = "");
+    document.getElementById("t_official").checked = true;
+    document.getElementById("t_recommend").checked = false;
+    document.getElementById("t_safe").checked = false;
+    document.getElementById("t_hot").checked = false;
+    document.getElementById("f_history").checked = false;
+  }
+  document.getElementById("modalMask").style.display = "flex";
+}
+function closeModal() { document.getElementById("modalMask").style.display = "none"; }
+
+async function saveSoftware() {
+  const name = document.getElementById("f_name").value.trim();
+  const url = document.getElementById("f_url").value.trim();
+  const cat = document.getElementById("f_cat").value;
+  if (!name) { alert("请填写软件名称"); return; }
+  if (!url) { alert("请填写下载地址"); return; }
+  if (!cat) { alert("请先在分类管理里添加分类"); return; }
+  const tags = [];
+  if (document.getElementById("t_official").checked) tags.push("官方");
+  if (document.getElementById("t_recommend").checked) tags.push("推荐");
+  if (document.getElementById("t_safe").checked) tags.push("安全");
+  if (document.getElementById("t_hot").checked) tags.push("热门");
+  const payload = {
+    name,
+    icon: document.getElementById("f_icon").value.trim() || "📦",
+    cat,
+    descr: document.getElementById("f_desc").value.trim(),
+    url,
+    tags,
+    has_history: document.getElementById("f_history").checked
+  };
+  const id = document.getElementById("editId").value;
+  const { error } = id
+    ? await db.from("softwares").update(payload).eq("id", id)
+    : await db.from("softwares").insert(payload);
+  if (error) { alert("保存失败：" + error.message); return; }
+  closeModal();
+  showAdminMsg("✅ 已保存，前台全站已同步", true);
+  loadData();
+}
+
+async function deleteSoftware(id) {
+  if (!confirm("确定删除这个软件吗？")) return;
+  const { error } = await db.from("softwares").delete().eq("id", id);
+  if (error) { alert("删除失败：" + error.message); return; }
+  showAdminMsg("✅ 已删除", true);
+  loadData();
+}
+
+function renderCatManage() {
+  document.getElementById("catManage").innerHTML = categories.map(c => `
+    <span style="background:var(--primary-light);color:var(--primary);padding:6px 12px;border-radius:16px;font-size:13px">
+      ${c}
+      <button class="op-btn del" style="color:var(--red)" onclick="deleteCategory('${c}')">✕</button>
+    </span>`).join("");
+}
+async function addCategory() {
+  const v = document.getElementById("newCat").value.trim();
+  if (!v) { alert("请输入分类名称"); return; }
+  if (categories.includes(v)) { alert("分类已存在"); return; }
+  const { error } = await db.from("categories").insert({ name: v });
+  if (error) { alert("添加失败：" + error.message); return; }
+  document.getElementById("newCat").value = "";
+  showAdminMsg("✅ 分类已添加", true);
+  loadData();
+}
+async function deleteCategory(c) {
+  if (softwares.some(s => s.cat === c)) { alert("该分类下还有软件，请先删除或改到其他分类"); return; }
+  if (!confirm("确定删除分类「" + c + "」吗？")) return;
+  const { error } = await db.from("categories").delete().eq("name", c);
+  if (error) { alert("删除失败：" + error.message); return; }
+  showAdminMsg("✅ 分类已删除", true);
+  loadData();
+}
+
+function exportData() {
+  const data = { categories, softwares, exportedAt: new Date().toISOString() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "软件站备份_" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+  showAdminMsg("✅ 已导出备份文件（Supabase 后台另有每日自动备份）", true);
+}
+
+function showAdminMsg(text, ok) {
+  const m = document.getElementById("adminMsg");
+  m.textContent = text;
+  m.className = "msg " + (ok ? "ok" : "err");
+  setTimeout(() => { m.className = "msg"; }, 3500);
+}
+
+try {
+  db.channel("live-sync")
+    .on("postgres_changes", { event: "*", schema: "public" }, () => loadData())
+    .subscribe();
+} catch (e) { console.warn("实时同步未开启", e); }
+
+loadData();
+showView();
+</script>
+</body>
+</html>
